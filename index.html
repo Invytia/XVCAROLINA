@@ -148,7 +148,7 @@ textarea{min-height:100px}
 </section>
 
 <section>
-  <div class="caja rv zoom" id="pase" hidden><div class="min">Tu pase</div><h3 id="pase-nombre"></h3><h1 class="oro" id="pase-num"></h1><p>lugares reservados</p></div>
+  <div class="caja rv zoom" id="pase" hidden><div class="min">Pase para</div><h1 class="oro" id="pase-num"></h1><p id="pase-texto"></p></div>
   <h2 class="rv zoom oro">Confirma tu asistencia</h2>
   <div class="rv">
     <input id="nombre" placeholder="Tu nombre y apellido" aria-label="Tu nombre y apellido">
@@ -213,19 +213,23 @@ function contar(){
 }
 contar();setInterval(contar,1000);
 
-// Pases: agrega aquí a los invitados y comparte el enlace con ?id=1
-const invitados={'1':{nombre:'Fam. Ejemplo',pases:5}};
-const q=new URLSearchParams(location.search), inv=invitados[q.get('id')];
-const pases=inv?inv.pases:(parseInt(q.get('p')||q.get('pases'))||10);
-if(inv){$('pase').hidden=false;$('pase-nombre').textContent=inv.nombre;$('pase-num').textContent=pases;$('nombre').value=inv.nombre;$('nombre').readOnly=true}
+// Sistema de pases numerados Invytia: comparte el enlace con ?p=n (ej. ?p=3)
+const p=parseInt(new URLSearchParams(location.search).get('p'),10);
+const pases=p>0?p:10;
+if(p>0){
+  $('pase').hidden=false;
+  $('pase-num').textContent=p;
+  $('pase-texto').textContent=p>1?'personas · lugares reservados':'persona · lugar reservado';
+}
 for(let i=1;i<=pases;i++)$('num').add(new Option(i+(i>1?' personas':' persona'),i));
+if(p>0)$('num').value=p;
 $('estado').onchange=e=>$('num').hidden=e.target.value!=='si';
 
 const whats=t=>window.open(`https://wa.me/${TEL}?text=${encodeURIComponent(t)}`,'_blank');
 $('rsvp').onclick=()=>{
   const n=$('nombre').value.trim(), e=$('estado').value;
   if(!n||!e)return alert('Escribe tu nombre y elige si asistirás.');
-  whats(e==='si'?`¡Hola! Soy ${n}. Confirmo mi asistencia a los XV de Carolina. Personas: ${$('num').value}.`:`¡Hola! Soy ${n}. Lamentablemente no podré asistir a los XV de Carolina. Gracias por la invitación.`);
+  whats(e==='si'?`¡Hola! Soy ${n}. Confirmo mi asistencia a los XV de Carolina. Personas: ${$('num').value}${p>0?` de ${p} ${p>1?'pases':'pase'}`:''}.`:`¡Hola! Soy ${n}. Lamentablemente no podré asistir a los XV de Carolina. Gracias por la invitación.`);
 };
 $('enviar').onclick=()=>{
   const n=$('de').value.trim(), m=$('deseo').value.trim();
